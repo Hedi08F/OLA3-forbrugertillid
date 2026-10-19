@@ -23,7 +23,7 @@
 # De andre filer bruger denne fil med source().
 
 
-# 0 PAKKER ----------------------------------------------------------------
+# 0 PAKKER 
 
 rm(list = ls())   # ryd hukommelsen, så ingen gamle objekter bliver brugt
 
@@ -40,10 +40,10 @@ kilde_på_graf <- function() {
 
 
 
-# OPGAVE 1 – DEN BEDSTE FORBRUGERTILLIDSINDIKATOR =========================
+# OPGAVE 1 – DEN BEDSTE FORBRUGERTILLIDSINDIKATOR 
 
 
-# 1.1 KOMBINATIONSALGORITME I R -------------------------------------------
+# 1.1 KOMBINATIONSALGORITME I R 
 
 # TRIN 1: Hent forbrugertilliden (FORV1)
 
@@ -167,7 +167,7 @@ head(round(figur1, 1), 5)
 round(indikatorer[1:5, c("1", "1-2", "1-2-3", "1-2-3-4-5")], 2)
 
 
-# 1.2 R² OG FORBRUGERTILLIDSINDIKATORER -----------------------------------
+# 1.2 R² OG FORBRUGERTILLIDSINDIKATORER 
 
 # TRIN 6: Hent forbruget (NKN1)
 # P.31 Husholdningernes forbrugsudgifter, 2020-priser kædede, sæsonkorrigeret
@@ -285,7 +285,7 @@ summary(lm(y[p16] ~ X[p16, di]))$r.squared             # DI:    ca. 44,5 %
 summary(lm(y[p16] ~ X[p16, "3-5-7-9-10"]))$r.squared   # vores: ca. 42,0 %
 
 
-# 1.3 SPØRGSMÅL I INDIKATOREN ---------------------------------------------
+# 1.3 SPØRGSMÅL I INDIKATOREN 
 
 # TRIN 14: Hvilke spørgsmål er i den bedste indikator?
 
@@ -331,7 +331,7 @@ navn_paa(valgt)                                   # tjek: F4, F7, F9, F10, F12
 resultat[resultat$kombination == valgt, ]
 
 
-# 1.4 FORUDSIGELSER MED AFSÆT I JERES INDIKATORER -------------------------
+# 1.4 FORUDSIGELSER MED AFSÆT I JERES INDIKATORER 
 
 # TRIN 17: Forudsig forbruget med simpel regression + 95 % prædiktionsinterval
 # (samme metode som i OLA 2, opgave 2)
@@ -351,7 +351,7 @@ predict(model_valgt, newdata = data.frame(ind = indikatorer[nye, valgt]),
         interval = "prediction")
 
 
-# 1.5 SAMMENLIGN MED EN MIKROØKONOMISK INDIKATOR --------------------------
+# 1.5 SAMMENLIGN MED EN MIKROØKONOMISK INDIKATOR 
 
 # TRIN 18: Den bedste indikator med kun mikrospørgsmål
 # Ingen nye regressioner: vi finder de kombinationer fra trin 11,
