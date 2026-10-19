@@ -4,13 +4,13 @@
 #
 # Kilde: Danmarks Statistik (FORV1, NKN1 og DETA212) og egne beregninger.
 
-# OPGAVE 5 – DATA SCIENCE MODELLEN OG DMI'S API ===========================
+# OPGAVE 5 – DATA SCIENCE MODELLEN OG DMI'S API
 
-# 5.1 DOKUMENTATIONEN -----------------------------------------------------
+# 5.1 DOKUMENTATIONEN 
 # IKKE LAVET ENDNU
 
-# 5.2 EN GRAF MED MANGLER -------------------------------------------------
+# 5.2 EN GRAF MED MANGLER 
 # IKKE LAVET ENDNU
 
-# 5.3 EKSEMPLER PÅ ANVENDELSE ---------------------------------------------
+# 5.3 EKSEMPLER PÅ ANVENDELSE 
 # IKKE LAVET ENDNU
