@@ -8,10 +8,10 @@
 source("01_opgave1.R")   # henter data og resultater fra de tidligere opgaver
 
 
-# OPGAVE 2 – PRINCIPAL COMPONENT ANALYSIS ================================
+# OPGAVE 2 – PRINCIPAL COMPONENT ANALYSIS 
 
 
-# 2.1 PCA REGRESSION ------------------------------------------------------
+# 2.1 PCA REGRESSION 
 
 # TRIN 19: Multipel regression med alle 11 spørgsmål
 # Viser, hvorfor vi har brug for PCA: spørgsmålene ligner hinanden meget
@@ -67,7 +67,7 @@ pc1 <- scores(pcr_fit)[, 1]
 summary(lm(y ~ pc1))$r.squared
 
 
-# 2.2 DE VIGTIGSTE INDIKATORER --------------------------------------------
+# 2.2 DE VIGTIGSTE INDIKATORER 
 
 # TRIN 21: Vægtene i 1. komponent (kvadrerede loadings)
 # De kvadrerede loadings summer altid til 1, så de kan læses som andele.
@@ -143,7 +143,7 @@ round(100 * c(
 ), 1)
 
 
-# 2.3 FORUDSIG FORBRUGET --------------------------------------------------
+# 2.3 FORUDSIG FORBRUGET 
 
 # TRIN 24: Forudsig 2026K3 med vægtene fra 2.1
 
@@ -185,7 +185,7 @@ data.frame(
 #   undtagen F7, som kun vejer 0,03 % (se pcr_tabel), så det betyder næsten intet.
 
 
-# 2.4 FORUDSIGELSER FRA DI ------------------------------------------------
+# 2.4 FORUDSIGELSER FRA DI 
 
 # TRIN 25: Hvad blev den faktiske realvækst i 2016?
 # DI forventede lidt over 2 % realvækst i 2016 (Baum 2016, s. 1).
