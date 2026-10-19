@@ -10,10 +10,10 @@
 source("02_opgave2.R")   # henter data og resultater fra de tidligere opgaver
 
 
-# OPGAVE 4 – STABILITET I JERES FORBRUGERTILLIDSINDIKATOR ================
+# OPGAVE 4 – STABILITET I JERES FORBRUGERTILLIDSINDIKATOR 
 
 
-# 4.1 TEST AF MODEL FRA OPGAVE 1 ------------------------------------------
+# 4.1 TEST AF MODEL FRA OPGAVE 1 
 # Idé: fjern kvartaler og kør alle 2.047 regressioner igen.
 # En god indikator ligger højt i ALLE perioder, ikke kun én gang.
 
@@ -166,8 +166,8 @@ for (p in 1:nrow(perioder)) {
 c(gns = mean(r2_multi), sd = sd(r2_multi), laveste = min(r2_multi))
 
 
-# EKSTRA TEST – vi GØR det i stedet for at skrive "man kunne også" ---------
-# (Baum: "Gør tingene, snak ikke bare om dem.")
+# EKSTRA TEST – vi GØR det i stedet for at skrive "man kunne også" 
+
 
 # TRIN 38 (til 4.1): Streng tidsbaseret test
 # I trin 31 er vores indikator valgt på HELE perioden. Her vælger vi
