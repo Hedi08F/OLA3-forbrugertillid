@@ -9,12 +9,12 @@
 source("01_opgave1.R")   # henter data og resultater fra de tidligere opgaver
 
 
-# OPGAVE 3 – JULEHANDEL ===================================================
+# OPGAVE 3 – JULEHANDEL 
 # Opgaven: forudsig, om julehandlen er større end året før.
 # Vi bruger de nyeste data (holdets regel): forudsig 2026 i forhold til 2025.
 # 2025 og årene før bruges til at teste modellen (3.2).
 
-# 3.1 FORUDSIGELSE --------------------------------------------------------
+# 3.1 FORUDSIGELSE 
 
 # TRIN 32: Ét år pr. række
 # y: steg forbruget i 4. kvartal i forhold til 4. kvartal året før? (1 = ja, 0 = nej)
@@ -71,7 +71,7 @@ p_2026                                                              # sandsynlig
 ifelse(p_2026 >= 0.5, "Ja: større julehandel i 2026", "Nej: mindre julehandel i 2026")
 
 
-# 3.2 VALIDERING AF MODEL -------------------------------------------------
+# 3.2 VALIDERING AF MODEL
 
 # TRIN 35: Tidsbaseret test – som en rigtig forudsigelse
 # For hvert år fra 2010 til 2025: træn KUN på årene før, og forudsig året.
