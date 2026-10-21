@@ -62,7 +62,9 @@ okt23 <- hent_storm("2023-10-19T00:00:00Z", "2023-10-22T00:00:00Z")
 # TRIN 7: Retning som kompasord (vinden kommer FRA denne retning)
 kompas <- function(grader) {
   navne <- c("N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV")
-  navne[(round(grader / 45) %% 8) + 1]
+  ud <- navne[(round(grader / 45) %% 8) + 1]
+  ud[grader == 0] <- NA            # 0 grader = vindstille ifølge DMI, ikke nord
+  ud
 }
 okt23$kompas <- factor(kompas(okt23$retning),
                        levels = c("N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"))
@@ -109,7 +111,7 @@ graf_storm(okt23, "Stormen 19.–22. oktober 2023: Århus Syd og Anholt Havn")
 
 # TRIN 9: Samme graf og tabel for november 2022 – samme periode som grafen i opgaven (14.–21. nov.)
 nov_storm <- subset(nov22, tid >= as.POSIXct("2022-11-14", tz = "UTC") &
-                      tid <  as.POSIXct("2022-11-21", tz = "UTC"))
+                           tid <  as.POSIXct("2022-11-21", tz = "UTC"))
 nov_storm$kompas <- factor(kompas(nov_storm$retning),
                            levels = c("N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"))
 
