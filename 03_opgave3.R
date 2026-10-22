@@ -2,19 +2,19 @@
 #
 # Kør først: 01_opgave1.R (scriptet henter den selv nedenfor).
 # Trin 32–37 og 41, figur 14.
-# NB: trin 36 (oktober) giver først et tal for 2026 efter 22. oktober.
+# NB: trin 36 (oktober) bruger oktober-tallet for 2026, som kom 22. oktober 2026.
 #
 # Kilde: Danmarks Statistik (FORV1, NKN1 og DETA212) og egne beregninger.
 
 source("01_opgave1.R")   # henter data og resultater fra de tidligere opgaver
 
 
-# OPGAVE 3 – JULEHANDEL 
+# OPGAVE 3 – JULEHANDEL ===================================================
 # Opgaven: forudsig, om julehandlen er større end året før.
 # Vi bruger de nyeste data (holdets regel): forudsig 2026 i forhold til 2025.
 # 2025 og årene før bruges til at teste modellen (3.2).
 
-# 3.1 FORUDSIGELSE 
+# 3.1 FORUDSIGELSE --------------------------------------------------------
 
 # TRIN 32: Ét år pr. række
 # y: steg forbruget i 4. kvartal i forhold til 4. kvartal året før? (1 = ja, 0 = nej)
@@ -71,7 +71,7 @@ p_2026                                                              # sandsynlig
 ifelse(p_2026 >= 0.5, "Ja: større julehandel i 2026", "Nej: mindre julehandel i 2026")
 
 
-# 3.2 VALIDERING AF MODEL
+# 3.2 VALIDERING AF MODEL -------------------------------------------------
 
 # TRIN 35: Tidsbaseret test – som en rigtig forudsigelse
 # For hvert år fra 2010 til 2025: træn KUN på årene før, og forudsig året.
@@ -103,8 +103,8 @@ cbind(faktisk, pred_dst)
 table(faktisk = faktisk, forudsagt = pred_dst[, "logistisk"])
 
 # TRIN 36 (efter 22. okt.): Samme model med oktober i stedet for 3. kvartal
-# Oktober er tættere på julehandlen, men kun én måned. Indtil oktober-tallet
-# for 2026 er udgivet (22. okt.), er 2026 tom (NA) her.
+# Oktober er tættere på julehandlen, men kun én måned. Oktober-tallet
+# for 2026 kom 22. okt. 2026 (DST: −17,2).
 
 dst_spg <- sub(" .*", "", names(forv1)) %in% c("F2", "F3", "F4", "F5", "F9")
 names(forv1)[dst_spg]          # tjek: de fem DST-spørgsmål
@@ -113,6 +113,8 @@ stopifnot(sum(dst_spg) == 5)   # stopper, hvis der ikke er præcis fem
 okt <- forv1[grepl("M10$", forv1$TID), ]
 jul$dst_okt <- rowMeans(okt[match(paste0(jul$aar, "M10"), okt$TID), dst_spg])
 tail(jul[, c("aar", "steg", "dst_k3", "dst_okt")], 4)
+stopifnot(!is.na(jul$dst_okt[jul$aar == 2026]))          # oktober 2026 er udgivet
+stopifnot(all(is.finite(jul$dst_okt[jul$aar <= 2025])))  # ingen huller i historikken
 
 # Tidsbaseret test med oktober (2010–2025) – sammenlign med 3. kvartal ovenfor
 pred_okt <- suppressWarnings(koer_test("dst_okt"))
@@ -252,6 +254,3 @@ faktisk_u <- jul_u$steg[match(test_aar, jul_u$aar)]
 pred_dst_u <- suppressWarnings(koer_test("dst_k3", data = jul_u))
 round(rbind(korrigeret      = colMeans(pred_dst   == faktisk),
             ikke_korrigeret = colMeans(pred_dst_u == faktisk_u)), 2)
-
-
-
