@@ -254,3 +254,29 @@ faktisk_u <- jul_u$steg[match(test_aar, jul_u$aar)]
 pred_dst_u <- suppressWarnings(koer_test("dst_k3", data = jul_u))
 round(rbind(korrigeret      = colMeans(pred_dst   == faktisk),
             ikke_korrigeret = colMeans(pred_dst_u == faktisk_u)), 2)
+
+
+
+
+
+# TRIN 42 (slides): Søjlediagram – andel rigtige svar i den tidsbaserede test
+library(ggplot2)
+rigtige <- data.frame(
+  model   = rep(c("Simpelt gæt \"ja\"", "Logistisk", "Lineær"), 2),
+  periode = rep(c("3. kvartal", "Oktober"), each = 3),
+  andel   = c(colMeans(pred_dst == faktisk), colMeans(pred_okt == faktisk)) * 100
+)
+rigtige$model <- factor(rigtige$model, levels = c("Simpelt gæt \"ja\"", "Logistisk", "Lineær"))
+
+ggplot(rigtige, aes(x = model, y = andel, fill = periode)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(aes(label = paste0(round(andel), " %")),
+            position = position_dodge(width = 0.8), vjust = -0.4, size = 4) +
+  scale_fill_manual(values = c("3. kvartal" = "steelblue", "Oktober" = "grey60"), name = NULL) +
+  scale_y_continuous(limits = c(0, 100)) +
+  labs(title = "Ingen model slår det simple gæt \"ja\"",
+       subtitle = "Andel rigtige svar, tidsbaseret test 2010–2025 (16 år)",
+       x = NULL, y = "Rigtige svar (%)",
+       caption = "Kilde: Danmarks Statistik (FORV1 og NKN1) og egne beregninger") +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "top")
