@@ -4,8 +4,6 @@
 # 5.2 Vind fra Århus Syd og Anholt under stormen i november 2022 og i oktober 2023
 #
 # Stationer: 06074 = Århus Syd, 06079 = Anholt
-# Kør hele filen med Source (Ctrl+Shift+S), så kommer alt med i rigtig rækkefølge.
-#
 # Kilde: DMI (metObs) og egne beregninger.
 
 library(httr)
