@@ -166,7 +166,7 @@ for (p in 1:nrow(perioder)) {
 c(gns = mean(r2_multi), sd = sd(r2_multi), laveste = min(r2_multi))
 
 
-# EKSTRA TEST – vi GØR det i stedet for at skrive "man kunne også" 
+# EKSTRA TEST: streng test, F7 før og efter 2016, og stabilitet for F10
 
 
 # TRIN 38 (til 4.1): Streng tidsbaseret test
