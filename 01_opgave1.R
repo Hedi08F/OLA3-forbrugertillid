@@ -335,7 +335,7 @@ resultat[resultat$kombination == valgt, ]
 
 # TRIN 17: Forudsig forbruget med simpel regression + 95 % prædiktionsinterval
 # (samme metode som i OLA 2, opgave 2)
-# 2026K4: oktober-tallene fra FORV1 udkommer 22. okt. 2026. Kør igen derefter.
+# 2026K4 bygger kun på oktober (udgivet 22. okt. 2026), indtil nov. og dec. kommer.
 
 model_valgt <- lm(y ~ ind, data = data.frame(y = y, ind = X[, valgt]))
 summary(model_valgt)
