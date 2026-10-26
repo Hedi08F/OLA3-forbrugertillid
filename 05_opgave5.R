@@ -15,7 +15,7 @@ library(patchwork)   # install.packages("patchwork") første gang
 baseurl <- "https://opendataapi.dmi.dk/v2/metObs/collections/"
 
 
-# HJÆLPEFUNKTIONER 
+# HJÆLPEFUNKTIONER
 
 hent_json <- function(url) {
   print(url)
@@ -83,7 +83,7 @@ timer_pr_retning <- function(vind) {
 }
 
 
-# STORMGRAF
+# STORMGRAF 
 # Øverst: vindstyrke for begge stationer. Nederst: et bånd med vindretning,
 # én række pile pr. station. Pilene peger, hvor vinden blæser HEN.
 
@@ -177,7 +177,7 @@ vindrose <- function(vind, titel, dato) {
 }
 
 
-# 5.1 STATIONSLISTEN 
+# 5.1 STATIONSLISTEN
 # Samme tabel som i dokumentationen, men hentet fra API'et selv.
 
 st <- hent_json(paste0(baseurl, "station/items?limit=10000"))$features
@@ -195,7 +195,7 @@ stationer[stationer$stationId %in% c("06074", "06079"), ]   # tjek: vores to sta
 # så vi søger på stationId og ikke på navnet.
 
 
-# 5.2a STORMEN I NOVEMBER 2022 
+# 5.2a STORMEN I NOVEMBER 2022
 
 nov22 <- rbind(hent_vind("06074", "Århus Syd", "2022-11-14T00:00:00Z", "2022-11-21T00:00:00Z"),
                hent_vind("06079", "Anholt",     "2022-11-14T00:00:00Z", "2022-11-21T00:00:00Z"))
@@ -253,7 +253,7 @@ rose_nov
 ggsave("vindrose_nov2022.png", rose_nov, width = 9, height = 5, dpi = 300, bg = "white")
 
 
-# 5.2b STORMEN I OKTOBER 2023
+# 5.2b STORMEN I OKTOBER 2023 
 # Stormfloden 20.–21. oktober 2023 (stormen Babet) – et par dage før og efter
 
 okt23 <- rbind(hent_vind("06074", "Århus Syd", "2023-10-17T00:00:00Z", "2023-10-24T00:00:00Z"),
@@ -320,7 +320,6 @@ ggsave("vindrose_okt2023.png", rose_okt, width = 9, height = 5, dpi = 300, bg = 
 
 
 # SAMMENLIGNING AF DE TO STORME 
-
 # Graf til slide 53: Timer med kraftig vind (over 8 m/s) i de to storme
 nov_kraftig <- tapply(nov22$fart > 8, nov22$station, sum)
 okt_kraftig <- tapply(okt23$fart > 8, okt23$station, sum)
