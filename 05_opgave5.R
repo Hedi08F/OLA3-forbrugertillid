@@ -75,7 +75,6 @@ opsummer <- function(vind) {
     mutate(kompas_top12 = kompas(retning_top12))
 }
 
-
 # Antal timer pr. retning – alle timer og kun timer med kraftig vind (over 8 m/s)
 timer_pr_retning <- function(vind) {
   sektor <- factor(kompas(vind$retning), levels = c("N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV"))
@@ -84,7 +83,7 @@ timer_pr_retning <- function(vind) {
 }
 
 
-# STORMGRAF 
+# STORMGRAF
 # Øverst: vindstyrke for begge stationer. Nederst: et bånd med vindretning,
 # én række pile pr. station. Pilene peger, hvor vinden blæser HEN.
 
@@ -94,11 +93,11 @@ storm_plot <- function(vind, titel, dato, filnavn, hver = 4) {
   xlim   <- c(as.POSIXct(trunc(min(vind$observed), "days")), max(vind$observed))   # start ved midnat
   x_akse <- scale_x_datetime(limits = xlim, date_breaks = "1 day", date_labels = "%d. %b",
                              expand = expansion(mult = 0.01))
-
+  
   top <- vind %>% group_by(station) %>% slice_max(fart, n = 1, with_ties = FALSE) %>% ungroup()
   top$tekst <- paste0(format(top$fart, decimal.mark = ","), " m/s")
   y_top <- max(15.5, max(vind$fart) * 1.15)
-
+  
   # Vindstyrke
   p_vind <- ggplot(vind, aes(x = observed, y = fart, color = station)) +
     geom_hline(yintercept = 13.9, linetype = "dashed", linewidth = 0.4, color = "grey60") +
@@ -119,11 +118,11 @@ storm_plot <- function(vind, titel, dato, filnavn, hver = 4) {
           legend.box.spacing = unit(2, "pt"),
           axis.text.x = element_blank(),
           panel.grid.minor = element_blank())
-
+  
   # Vindretning
   pile <- vind[as.numeric(format(vind$observed, "%H")) %% hver == 0, ]
   pile$station <- factor(pile$station, levels = c("Århus Syd", "Anholt"))   # Anholt øverst
-
+  
   p_pil <- ggplot(pile, aes(x = observed, y = station, color = station)) +
     geom_text(aes(label = "↑", angle = -(retning + 180)), size = 5.5, fontface = "bold") +
     scale_color_manual(values = farver, guide = "none") +
@@ -136,18 +135,18 @@ storm_plot <- function(vind, titel, dato, filnavn, hver = 4) {
           axis.text.y = element_text(face = "bold", size = 11, color = "grey20"),
           axis.text.x = element_text(size = 11),
           plot.subtitle = element_text(size = 10, color = "grey35"))
-
+  
   p <- (p_vind / p_pil) +
     plot_layout(heights = c(3.6, 1)) +
     plot_annotation(
       title    = titel,
       subtitle = dato,
-      caption  = "Kilde: DMI (metObs, timemiddel, dansk tid) og egne beregninger",
+      caption  = "Kilde: DMI (metObs, timemiddel) og egne beregninger",
       theme    = theme(plot.title    = element_text(face = "bold", size = 15),
                        plot.subtitle = element_text(size = 11, color = "grey40", margin = margin(t = 2, b = 4)),
                        plot.caption  = element_text(size = 9, color = "grey50"),
                        plot.margin   = margin(10, 15, 8, 10)))
-
+  
   ggsave(filnavn, p, width = 11, height = 7, dpi = 200, bg = "white")
   p
 }
@@ -203,16 +202,58 @@ nov22 <- rbind(hent_vind("06074", "Århus Syd", "2022-11-14T00:00:00Z", "2022-11
 
 opsummer(nov22)           # top og retning under toppen (dansk tid)
 timer_pr_retning(nov22)   # hvor kom vinden fra?
-vindrose(nov22, "Vinden kom mest fra øst og sydøst",
-         "Århus Syd og Anholt · 14.–21. november 2022")
 
+# Stormgraf til slide 49
 storm_plot(nov22,
-  titel   = "Østenvinden ramte Anholt – Århus Syd slap med frisk vind",
-  dato    = "Århus Syd og Anholt · 14.–21. november 2022",
-  filnavn = "vind_nov2022.png")
+           titel   = "Østenvinden ramte Anholt, mens Århus Syd slap med frisk vind",
+           dato    = "Århus Syd og Anholt, 14.–21. november 2022",
+           filnavn = "vind_nov2022.png")
+
+# Graf til slide 50: Antal timer pr. vindretning, november 2022
+# Retningerne samles i fem grupper ligesom på slidet
+nov22$sektor <- kompas(nov22$retning)
+nov22$gruppe <- ifelse(nov22$sektor == "NØ", "Nordøst",
+                       ifelse(nov22$sektor == "Ø",  "Øst",
+                              ifelse(nov22$sektor == "SØ", "Sydøst",
+                                     ifelse(nov22$sektor == "N",  "Nord", "Øvrige"))))
+
+# Tæl timer pr. retning og station
+vind_data <- as.data.frame(table(
+  retning = factor(nov22$gruppe, levels = c("Nordøst", "Øst", "Sydøst", "Nord", "Øvrige")),
+  station = factor(nov22$station, levels = c("Anholt", "Århus Syd"))
+))
+names(vind_data)[3] <- "timer"
+vind_data   # tjek: Anholt 36/66/67/0/0, Århus Syd 17/79/38/28/7
+
+# Blå = Anholt, grå = Århus Syd
+farver_retning <- c("Anholt" = "steelblue", "Århus Syd" = "grey65")
+
+graf_slide50 <- ggplot(vind_data, aes(x = retning, y = timer, fill = station)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(aes(label = timer),
+            position = position_dodge(width = 0.8), vjust = -0.5, size = 4) +
+  scale_fill_manual(values = farver_retning) +
+  scale_y_continuous(limits = c(0, 90), breaks = seq(0, 80, 20)) +
+  labs(x = "Vindretning (hvor vinden kommer fra)",
+       y = "Antal timer (ud af 169)",
+       fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor   = element_blank(),
+    legend.position = c(0.85, 0.9)
+  )
+
+graf_slide50
+ggsave("graf_slide50.png", graf_slide50, width = 8, height = 5, dpi = 300, bg = "white")
+
+# Vindrose for november 2022 (alternativ til slide 50, uden titel)
+rose_nov <- vindrose(nov22, NULL, "Århus Syd og Anholt, 14.–21. november 2022")
+rose_nov
+ggsave("vindrose_nov2022.png", rose_nov, width = 9, height = 5, dpi = 300, bg = "white")
 
 
-# 5.2b STORMEN I OKTOBER 2023 
+# 5.2b STORMEN I OKTOBER 2023
 # Stormfloden 20.–21. oktober 2023 (stormen Babet) – et par dage før og efter
 
 okt23 <- rbind(hent_vind("06074", "Århus Syd", "2023-10-17T00:00:00Z", "2023-10-24T00:00:00Z"),
@@ -220,10 +261,101 @@ okt23 <- rbind(hent_vind("06074", "Århus Syd", "2023-10-17T00:00:00Z", "2023-10
 
 opsummer(okt23)
 timer_pr_retning(okt23)
-vindrose(okt23, "Østenvinden dominerede – og bragte den hårdeste vind",
-         "Århus Syd og Anholt · 17.–24. oktober 2023")
 
+# Stormgraf til slide 51
 storm_plot(okt23,
-  titel   = "Østenvinden piskede Anholt op i kuling",
-  dato    = "Århus Syd og Anholt · 17.–24. oktober 2023",
-  filnavn = "vind_okt2023.png")
+           titel   = "Østenvinden piskede Anholt op i kuling",
+           dato    = "Århus Syd og Anholt, 17.–24. oktober 2023",
+           filnavn = "vind_okt2023.png")
+
+# Graf til slide 52: Timer fra øst og andre retninger, opdelt efter vindstyrke (oktober 2023)
+okt23$sektor <- kompas(okt23$retning)
+okt23$gruppe <- ifelse(okt23$sektor == "Ø", "Fra øst", "Andre retninger")
+okt23$styrke <- ifelse(okt23$fart > 8, "Over 8 m/s (kraftig vind)", "Under 8 m/s")
+
+# Tæl timer pr. station, retning og vindstyrke
+okt_data <- as.data.frame(table(
+  station = factor(okt23$station, levels = c("Anholt", "Århus Syd")),
+  retning = factor(okt23$gruppe,  levels = c("Fra øst", "Andre retninger")),
+  styrke  = factor(okt23$styrke,  levels = c("Under 8 m/s", "Over 8 m/s (kraftig vind)"))
+))
+names(okt_data)[4] <- "timer"
+okt_data   # tjek: Anholt øst 53 + 24 = 77, Århus Syd øst 18 + 57 = 75
+
+# Samlet antal timer over hver søjle
+total <- aggregate(timer ~ station + retning, data = okt_data, sum)
+
+# Blå = kraftig vind, grå = svagere vind
+farver_styrke <- c("Over 8 m/s (kraftig vind)" = "steelblue", "Under 8 m/s" = "grey65")
+
+graf_slide52 <- ggplot(okt_data, aes(x = retning, y = timer, fill = styrke)) +
+  geom_col(width = 0.6) +
+  # Antal timer i hver del af søjlen (meget små tal skjules)
+  geom_text(aes(label = ifelse(timer >= 5, timer, "")),
+            position = position_stack(vjust = 0.5), size = 4) +
+  # Samlet antal timer over søjlen
+  geom_text(data = total, aes(x = retning, y = timer, label = paste(timer, "timer")),
+            inherit.aes = FALSE, vjust = -0.5, size = 3.8) +
+  facet_wrap(~station) +
+  scale_fill_manual(values = farver_styrke, breaks = c("Over 8 m/s (kraftig vind)", "Under 8 m/s")) +
+  scale_y_continuous(limits = c(0, 105), breaks = seq(0, 100, 20)) +
+  labs(x = "Vindretning (hvor vinden kommer fra)",
+       y = "Antal timer (ud af 169)",
+       fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor   = element_blank(),
+    strip.text = element_text(face = "bold", size = 13),
+    legend.position = "top"
+  )
+
+graf_slide52
+ggsave("graf_slide52.png", graf_slide52, width = 9, height = 5, dpi = 300, bg = "white")
+
+# Vindrose for oktober 2023 (alternativ til slide 52, uden titel)
+rose_okt <- vindrose(okt23, NULL, "Århus Syd og Anholt, 17.–24. oktober 2023")
+rose_okt
+ggsave("vindrose_okt2023.png", rose_okt, width = 9, height = 5, dpi = 300, bg = "white")
+
+
+# SAMMENLIGNING AF DE TO STORME 
+
+# Graf til slide 53: Timer med kraftig vind (over 8 m/s) i de to storme
+nov_kraftig <- tapply(nov22$fart > 8, nov22$station, sum)
+okt_kraftig <- tapply(okt23$fart > 8, okt23$station, sum)
+
+storme_data <- data.frame(
+  station = rep(c("Anholt", "Århus Syd"), times = 2),
+  storm   = rep(c("November 2022", "Oktober 2023 (Babet)"), each = 2),
+  timer   = c(nov_kraftig[c("Anholt", "Århus Syd")],
+              okt_kraftig[c("Anholt", "Århus Syd")])
+)
+storme_data   # tjek: Anholt 34 og 84, Århus Syd 3 og 19
+
+# Behold rækkefølgen
+storme_data$station <- factor(storme_data$station, levels = c("Anholt", "Århus Syd"))
+storme_data$storm   <- factor(storme_data$storm,
+                              levels = c("November 2022", "Oktober 2023 (Babet)"))
+
+# Grå = november 2022, blå = oktober 2023
+farver_storm <- c("November 2022" = "grey65", "Oktober 2023 (Babet)" = "steelblue")
+
+graf_slide53 <- ggplot(storme_data, aes(x = station, y = timer, fill = storm)) +
+  geom_col(position = position_dodge(width = 0.8), width = 0.7) +
+  geom_text(aes(label = timer),
+            position = position_dodge(width = 0.8), vjust = -0.5, size = 4) +
+  scale_fill_manual(values = farver_storm) +
+  scale_y_continuous(limits = c(0, 100), breaks = seq(0, 100, 20)) +
+  labs(x = "Målestation",
+       y = "Timer med vind over 8 m/s",
+       fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor   = element_blank(),
+    legend.position = c(0.8, 0.9)
+  )
+
+graf_slide53
+ggsave("graf_slide53.png", graf_slide53, width = 8, height = 5, dpi = 300, bg = "white")
